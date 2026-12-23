@@ -7,8 +7,8 @@ namespace Geniem\Theme\Model;
 
 use \Geniem\Theme\Interfaces\Model;
 use \Geniem\Theme\Traits\SocialMediaShare;
-use \HKIH\LinkedEvents\API\ApiClient;
-use \HKIH\LinkedEvents\API\Entities\Event;
+use \Geniem\Theme\Integrations\LinkedEvents\ApiClient;
+use \Geniem\Theme\Integrations\LinkedEvents\Entities\Event;
 
 /**
  * Class PageEventsCollection
@@ -230,6 +230,8 @@ class PageEventsCollection implements Model {
 
         if ( is_array( $parts ) ) {
             $parts['include'] = 'organizer,location,keywords';
+            // The search link defines its own filters: no Nuorisopalvelukokonaisuus publisher restriction.
+            $parts['disable_youth_service_restriction'] = true;
         }
 
         $events = $api_client->get_events( $parts );

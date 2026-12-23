@@ -72,6 +72,14 @@ add_action( 'init', function () {
         $modules
     );
 
+    // The hkih-linkedevents plugin adds its layouts to hkih_acf_collection_modules_layouts.
+    if ( empty( $modules->get_layouts() ) ) {
+        $modules = apply_filters(
+            'hkih_acf_collection_modules_layouts',
+            $modules
+        );
+    }
+
     $field_group->add_fields( [
         $image,
         $background_color,
