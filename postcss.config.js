@@ -36,6 +36,10 @@ if ( isProduction ) {
                     discardComments: {
                         removeAll: true,
                     },
+
+                    // Keep the source order: sorting moves `all: unset` before the
+                    // declarations it is meant to reset.
+                    cssDeclarationSorter: false,
                 },
             ],
         } )

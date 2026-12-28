@@ -1,7 +1,6 @@
-const path = require( 'path' );
 const webpack = require( 'webpack' );
 const BrowserSyncPlugin = require( 'browser-sync-webpack-plugin' );
-const CleanWebpackPlugin = require( 'clean-webpack-plugin' );
+const { CleanWebpackPlugin } = require( 'clean-webpack-plugin' );
 const MiniCssExtractPlugin = require( 'mini-css-extract-plugin' );
 const SpriteLoaderPlugin = require( 'svg-sprite-loader/plugin' );
 const TerserPlugin = require( 'terser-webpack-plugin' );
@@ -9,16 +8,12 @@ const TerserPlugin = require( 'terser-webpack-plugin' );
 // Check for production mode.
 const isProduction = process.env.NODE_ENV === 'production';
 
-// Project root folder.
-const wpProjectPath = `${ path.resolve( __dirname, '..', '..', '..', '..' ) }`;
-
 // Local development server URL.
-const wpProjectUrl = 'https://nuorten-helsinki.test';
+const wpProjectUrl = process.env.WP_PROJECT_URL || 'https://nuorten.lndo.site';
 
 // Theme paths.
-const helMultisite = "nuhe"
-const themePath = `/web/app/themes/${ helMultisite }`;
-const themePublicPath = `/wp-content/themes/${ helMultisite }/assets/dist/`;
+// Asset URLs are resolved relative to the built files, so they work wherever the theme is installed.
+const themePublicPath = 'auto';
 const themeFullPath = __dirname;
 const themeEntry = `${ themeFullPath }/assets/scripts/main.js`;
 const themeAdminEntry = `${ themeFullPath }/assets/scripts/admin.js`;
@@ -76,14 +71,18 @@ const allModules = {
         {
             test: /\.(gif|jpe?g|png|svg)(\?[a-z0-9=\.]+)?$/,
             exclude: [ /assets\/fonts/, /assets\/icons/],
-            use: [
-                'file-loader?name=[name].[ext]',
-            ],
+            type: 'asset/resource',
+            generator: {
+                filename: '[name][ext]',
+            },
         },
         {
             test: /\.(eot|svg|ttf|woff(2)?)(\?[a-z0-9=\.]+)?$/,
             exclude: [ /assets\/images/, /assets\/icons/, /node_modules/ ],
-            use: 'file-loader?name=[name].[ext]',
+            type: 'asset/resource',
+            generator: {
+                filename: '[name][ext]',
+            },
         },
         {
             test: /assets\/icons\/.*\.svg(\?[a-z0-9=\.]+)?$/,
@@ -170,15 +169,12 @@ if ( isProduction ) {
 
         // Optimize for production build.
         new TerserPlugin( {
-            cache: true,
             parallel: true,
-            sourceMap: true,
             terserOptions: {
                 output: {
                     comments: false,
                 },
                 compress: {
-                    warnings: false,
                     drop_console: true, // eslint-disable-line camelcase
                 },
             },
@@ -216,6 +212,6 @@ module.exports = [
         },
 
         // Disable source maps for production build.
-        devtool: isProduction ? '' : 'inline-source-map',
+        devtool: isProduction ? false : 'inline-source-map',
     },
 ];
